@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shorts Manager</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0a0a;
+    --surface: #111111;
+    --surface2: #1a1a1a;
+    --border: #222222;
+    --green: #4FEC68;
+    --green-dim: rgba(79,236,104,0.12);
+    --green-glow: rgba(79,236,104,0.25);
+    --text: #f0f0f0;
+    --text-muted: #666;
+    --red: #ff4444;
+    --yellow: #ffd93d;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(79,236,104,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(79,236,104,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 60px 24px 80px;
+  }
+
+  /* Header */
+  .header {
+    margin-bottom: 56px;
+  }
+
+  .header-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--green);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    opacity: 0;
+    animation: fadeUp 0.5s ease forwards;
+  }
+
+  h1 {
+    font-size: clamp(36px, 6vw, 64px);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -2px;
+    opacity: 0;
+    animation: fadeUp 0.5s 0.1s ease forwards;
+  }
+
+  h1 span {
+    color: var(--green);
+  }
+
+  .header-sub {
+    margin-top: 16px;
+    color: var(--text-muted);
+    font-size: 15px;
+    font-weight: 400;
+    opacity: 0;
+    animation: fadeUp 0.5s 0.2s ease forwards;
+  }
+
+  /* Cards */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 32px;
+    margin-bottom: 20px;
+    opacity: 0;
+    animation: fadeUp 0.5s ease forwards;
+  }
+
+  .card:nth-child(1) { animation-delay: 0.3s; }
+  .card:nth-child(2) { animation-delay: 0.4s; }
+  .card:nth-child(3) { animation-delay: 0.5s; }
+
+  .card-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--green);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .card-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* Inputs */
+  .input-group {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .input-group:last-child { margin-bottom: 0; }
+
+  input[type="text"], input[type="url"] {
+    flex: 1;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 18px;
+    color: var(--text);
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  input[type="text"]:focus, input[type="url"]:focus {
+    border-color: var(--green);
+    box-shadow: 0 0 0 3px var(--green-dim);
+  }
+
+  input::placeholder { color: var(--text-muted); }
+
+  .input-hint {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 8px;
+    font-family: 'Space Mono', monospace;
+  }
+
+  /* Buttons */
+  .btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 20px;
+    color: var(--text-muted);
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+
+  .btn:hover {
+    border-color: var(--text-muted);
+    color: var(--text);
+  }
+
+  .btn-add {
+    background: transparent;
+    border: 1px dashed var(--border);
+    border-radius: 10px;
+    padding: 12px 18px;
+    color: var(--text-muted);
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    cursor: pointer;
+    width: 100%;
+    text-align: center;
+    margin-top: 12px;
+    transition: all 0.2s;
+  }
+
+  .btn-add:hover {
+    border-color: var(--green);
+    color: var(--green);
+    background: var(--green-dim);
+  }
+
+  .btn-remove {
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    color: var(--text-muted);
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    flex-shrink: 0;
+  }
+
+  .btn-remove:hover {
+    border-color: var(--red);
+    color: var(--red);
+    background: rgba(255,68,68,0.08);
+  }
+
+  /* Run button */
+  .run-section {
+    margin-top: 28px;
+    opacity: 0;
+    animation: fadeUp 0.5s 0.6s ease forwards;
+  }
+
+  .btn-run {
+    width: 100%;
+    background: var(--green);
+    border: none;
+    border-radius: 12px;
+    padding: 18px 32px;
+    color: #000;
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 0.5px;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .btn-run:hover {
+    background: #6fff85;
+    transform: translateY(-1px);
+    box-shadow: 0 8px 32px var(--green-glow);
+  }
+
+  .btn-run:active { transform: translateY(0); }
+
+  .btn-run:disabled {
+    background: var(--surface2);
+    color: var(--text-muted);
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+  }
+
+  /* Options row */
+  .options-row {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .option-chip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 16px;
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    color: var(--text-muted);
+    flex: 1;
+    min-width: 160px;
+  }
+
+  .option-chip label { cursor: pointer; flex: 1; }
+
+  input[type="number"] {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 4px 8px;
+    color: var(--green);
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    width: 56px;
+    outline: none;
+    text-align: center;
+  }
+
+  input[type="number"]:focus {
+    border-color: var(--green);
+  }
+
+  /* Log terminal */
+  .log-section {
+    margin-top: 24px;
+    opacity: 0;
+    animation: fadeUp 0.5s 0.7s ease forwards;
+    display: none;
+  }
+
+  .log-section.visible { display: block; }
+
+  .log-terminal {
+    background: #050505;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .log-header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .dot.red { background: #ff5f56; }
+  .dot.yellow { background: #ffbd2e; }
+  .dot.green { background: #27c93f; }
+
+  .log-body {
+    padding: 20px;
+    min-height: 180px;
+    max-height: 360px;
+    overflow-y: auto;
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    line-height: 1.8;
+  }
+
+  .log-body::-webkit-scrollbar { width: 4px; }
+  .log-body::-webkit-scrollbar-track { background: transparent; }
+  .log-body::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  .log-line { display: block; }
+  .log-line.info { color: #aaa; }
+  .log-line.success { color: var(--green); }
+  .log-line.error { color: var(--red); }
+  .log-line.warning { color: var(--yellow); }
+  .log-line.muted { color: #444; }
+
+  /* Progress bar */
+  .progress-wrap {
+    background: var(--surface2);
+    border-radius: 4px;
+    height: 4px;
+    margin: 16px 0 8px;
+    overflow: hidden;
+    display: none;
+  }
+
+  .progress-wrap.visible { display: block; }
+
+  .progress-bar {
+    height: 100%;
+    background: var(--green);
+    border-radius: 4px;
+    width: 0%;
+    transition: width 0.4s ease;
+    box-shadow: 0 0 8px var(--green-glow);
+  }
+
+  .progress-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+    text-align: right;
+  }
+
+  /* Stats row */
+  .stats-row {
+    display: flex;
+    gap: 12px;
+    margin-top: 20px;
+    display: none;
+  }
+
+  .stats-row.visible { display: flex; }
+
+  .stat-card {
+    flex: 1;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+  }
+
+  .stat-num {
+    font-size: 32px;
+    font-weight: 800;
+    color: var(--green);
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+
+  .stat-num.red { color: var(--red); }
+  .stat-num.yellow { color: var(--yellow); }
+
+  .stat-desc {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  /* Spinner */
+  .spinner {
+    width: 16px;
+    height: 16px;
+    border: 2px solid rgba(0,0,0,0.3);
+    border-top-color: #000;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    display: none;
+  }
+
+  .btn-run.loading .spinner { display: block; }
+  .btn-run.loading .btn-label { opacity: 0.7; }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Responsive */
+  @media (max-width: 600px) {
+    .options-row { flex-direction: column; }
+    .stats-row { flex-direction: column; }
+    .input-group { flex-wrap: wrap; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <div class="header-tag">▸ YouTube Tool</div>
+    <h1>Shorts<br><span>Manager</span></h1>
+    <p class="header-sub">Fetch shorts from any YouTube channel and add them to your playlist — automatically.</p>
+  </div>
+
+  <!-- Playlist Input -->
+  <div class="card">
+    <div class="card-label">01 — Target Playlist</div>
+    <div class="input-group">
+      <input type="url" id="playlistInput" placeholder="https://www.youtube.com/playlist?list=PLxxxxxxxx" />
+    </div>
+    <div class="input-hint">→ Paste your YouTube playlist URL or just the playlist ID</div>
+  </div>
+
+  <!-- Channels -->
+  <div class="card">
+    <div class="card-label">02 — Channels</div>
+    <div id="channelsList">
+      <div class="input-group channel-row">
+        <input type="text" class="channel-input" placeholder="@hashireeeee777 or youtube.com/@channel" />
+        <button class="btn-remove" onclick="removeChannel(this)" title="Remove">✕</button>
+      </div>
+    </div>
+    <button class="btn-add" onclick="addChannel()">+ Add Channel</button>
+  </div>
+
+  <!-- Options -->
+  <div class="card">
+    <div class="card-label">03 — Options</div>
+    <div class="options-row">
+      <div class="option-chip">
+        <label>Max duration (s)</label>
+        <input type="number" id="maxDuration" value="90" min="15" max="300" />
+      </div>
+      <div class="option-chip">
+        <label>Per channel limit</label>
+        <input type="number" id="maxPerChannel" value="50" min="5" max="200" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Run -->
+  <div class="run-section">
+    <button class="btn-run" id="runBtn" onclick="runScript()">
+      <div class="spinner"></div>
+      <span class="btn-label">▶ Run — Add Shorts to Playlist</span>
+    </button>
+  </div>
+
+  <!-- Progress -->
+  <div class="progress-wrap" id="progressWrap">
+    <div class="progress-bar" id="progressBar"></div>
+  </div>
+  <div class="progress-label" id="progressLabel" style="display:none"></div>
+
+  <!-- Stats -->
+  <div class="stats-row" id="statsRow">
+    <div class="stat-card">
+      <div class="stat-num" id="statFound">0</div>
+      <div class="stat-desc">Shorts Found</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="statAdded">0</div>
+      <div class="stat-desc">Added</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num yellow" id="statSkipped">0</div>
+      <div class="stat-desc">Skipped</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num red" id="statFailed">0</div>
+      <div class="stat-desc">Failed</div>
+    </div>
+  </div>
+
+  <!-- Log -->
+  <div class="log-section" id="logSection">
+    <div class="log-terminal">
+      <div class="log-header">
+        <div class="dot red"></div>
+        <div class="dot yellow"></div>
+        <div class="dot green"></div>
+        <span style="margin-left:8px">shorts_manager.log</span>
+      </div>
+      <div class="log-body" id="logBody"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // ── Channel management ──────────────────────────────
+  function addChannel() {
+    const list = document.getElementById('channelsList');
+    const row = document.createElement('div');
+    row.className = 'input-group channel-row';
+    row.innerHTML = `
+      <input type="text" class="channel-input" placeholder="@channelhandle or youtube.com/@channel" />
+      <button class="btn-remove" onclick="removeChannel(this)" title="Remove">✕</button>
+    `;
+    list.appendChild(row);
+    row.querySelector('input').focus();
+  }
+
+  function removeChannel(btn) {
+    const rows = document.querySelectorAll('.channel-row');
+    if (rows.length === 1) { btn.closest('.channel-row').querySelector('input').value = ''; return; }
+    btn.closest('.channel-row').remove();
+  }
+
+  // ── Helpers ─────────────────────────────────────────
+  function extractPlaylistId(input) {
+    input = input.trim();
+    const match = input.match(/[?&]list=([^&]+)/);
+    if (match) return match[1];
+    if (/^PL[A-Za-z0-9_-]{10,}$/.test(input)) return input;
+    return null;
+  }
+
+  function getChannels() {
+    return [...document.querySelectorAll('.channel-input')]
+      .map(i => i.value.trim())
+      .filter(Boolean);
+  }
+
+  // ── Logging ─────────────────────────────────────────
+  let stats = { found: 0, added: 0, skipped: 0, failed: 0 };
+
+  function log(msg, type = 'info') {
+    const body = document.getElementById('logBody');
+    const line = document.createElement('span');
+    line.className = `log-line ${type}`;
+    const time = new Date().toLocaleTimeString('en-US', { hour12: false });
+    line.textContent = `[${time}] ${msg}`;
+    body.appendChild(line);
+    body.appendChild(document.createElement('br'));
+    body.scrollTop = body.scrollHeight;
+  }
+
+  function updateStats() {
+    document.getElementById('statFound').textContent   = stats.found;
+    document.getElementById('statAdded').textContent   = stats.added;
+    document.getElementById('statSkipped').textContent = stats.skipped;
+    document.getElementById('statFailed').textContent  = stats.failed;
+  }
+
+  function setProgress(pct, label) {
+    document.getElementById('progressBar').style.width = pct + '%';
+    document.getElementById('progressLabel').textContent = label;
+  }
+
+  // ── Main run ─────────────────────────────────────────
+  async function runScript() {
+    const playlistRaw = document.getElementById('playlistInput').value.trim();
+    const playlistId  = extractPlaylistId(playlistRaw) || playlistRaw;
+    const channels    = getChannels();
+    const maxDuration = parseInt(document.getElementById('maxDuration').value) || 90;
+    const maxPerCh    = parseInt(document.getElementById('maxPerChannel').value) || 50;
+
+    // Validation
+    if (!playlistId) {
+      alert('Please enter your YouTube playlist URL or ID.');
+      return;
+    }
+    if (channels.length === 0) {
+      alert('Please add at least one channel.');
+      return;
+    }
+
+    // Reset UI
+    stats = { found: 0, added: 0, skipped: 0, failed: 0 };
+    document.getElementById('logBody').innerHTML = '';
+    document.getElementById('logSection').classList.add('visible');
+    document.getElementById('statsRow').classList.add('visible');
+    document.getElementById('progressWrap').classList.add('visible');
+    document.getElementById('progressLabel').style.display = 'block';
+    updateStats();
+    setProgress(0, 'Starting...');
+
+    const btn = document.getElementById('runBtn');
+    btn.disabled = true;
+    btn.classList.add('loading');
+    btn.querySelector('.btn-label').textContent = 'Running...';
+
+    log('─────────────────────────────────────', 'muted');
+    log(`Playlist ID: ${playlistId}`, 'info');
+    log(`Channels: ${channels.join(', ')}`, 'info');
+    log(`Max duration: ${maxDuration}s | Per channel: ${maxPerCh}`, 'info');
+    log('─────────────────────────────────────', 'muted');
+
+    // Call backend
+    try {
+      const response = await fetch('/api/run', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ playlistId, channels, maxDuration, maxPerChannel: maxPerCh }),
+      });
+
+      // Stream the response line by line
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = '';
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split('\n');
+        buffer = lines.pop();
+
+        for (const line of lines) {
+          if (!line.trim()) continue;
+          try {
+            const event = JSON.parse(line);
+            handleEvent(event);
+          } catch (_) {}
+        }
+      }
+
+      log('─────────────────────────────────────', 'muted');
+      log(`Done! ${stats.added} added, ${stats.skipped} skipped, ${stats.failed} failed.`, 'success');
+      setProgress(100, 'Complete ✓');
+
+    } catch (err) {
+      log(`Connection error: ${err.message}`, 'error');
+      log('Make sure the Python backend is running on port 5000.', 'warning');
+      // Demo mode when no backend
+      runDemo(channels, maxDuration, maxPerCh);
+    } finally {
+      btn.disabled = false;
+      btn.classList.remove('loading');
+      btn.querySelector('.btn-label').textContent = '▶ Run — Add Shorts to Playlist';
+    }
+  }
+
+  function handleEvent(event) {
+    switch (event.type) {
+      case 'log':
+        log(event.msg, event.level || 'info');
+        break;
+      case 'progress':
+        setProgress(event.pct, event.label);
+        break;
+      case 'stats':
+        stats = { ...stats, ...event.data };
+        updateStats();
+        break;
+    }
+  }
+
+  // ── Demo mode (no backend) ───────────────────────────
+  async function runDemo(channels, maxDuration, maxPerCh) {
+    log('', 'muted');
+    log('[ DEMO MODE — no backend detected ]', 'warning');
+    log('Run the Python backend to actually add videos.', 'warning');
+    log('', 'muted');
+
+    for (let ci = 0; ci < channels.length; ci++) {
+      const ch = channels[ci];
+      log(`Scanning ${ch}...`, 'info');
+      await sleep(600);
+      const found = Math.floor(Math.random() * 20) + 5;
+      stats.found += found;
+      log(`  ✓ Found ${found} shorts ≤${maxDuration}s`, 'success');
+      updateStats();
+
+      for (let i = 0; i < Math.min(found, 5); i++) {
+        await sleep(300);
+        const rand = Math.random();
+        if (rand > 0.15) {
+          stats.added++;
+          log(`  [${i+1}/${found}] Added: "Demo Short ${i+1}" ✓`, 'success');
+        } else {
+          stats.skipped++;
+          log(`  [${i+1}/${found}] Skipped: already in playlist`, 'info');
+        }
+        updateStats();
+        setProgress(
+          Math.round(((ci / channels.length) + (i / found / channels.length)) * 100),
+          `${stats.added} added so far`
+        );
+      }
+    }
+  }
+
+  function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+</script>
+</body>
+</html>
